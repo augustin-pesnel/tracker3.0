@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GRIND">
+<title>GRIND — 2026</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+  --bg:#000; --bg2:#111; --bg3:#1a1a1a; --bg4:#222; --bg5:#2a2a2a;
+  --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.14);
+  --text:#fff; --text2:rgba(255,255,255,0.55); --text3:rgba(255,255,255,0.3);
+  --blue:#0A84FF; --green:#30D158; --red:#FF453A; --yellow:#FFD60A; --purple:#BF5AF2;
+  --green-dim:rgba(48,209,88,0.1); --red-dim:rgba(255,69,58,0.1); --blue-dim:rgba(10,132,255,0.1);
+  --r:16px; --r2:12px; --r3:8px;
+  --st:env(safe-area-inset-top); --sb:env(safe-area-inset-bottom);
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;
+}
+html,body { background:var(--bg); color:var(--text); font-family:var(--font); min-height:100dvh; overflow-x:hidden; -webkit-font-smoothing:antialiased; }
+ 
+.screen { display:none; min-height:100dvh; padding-bottom:calc(var(--sb) + 80px); }
+.screen.active { display:block; }
+ 
+/* HDR */
+.hdr { padding:calc(var(--st)+18px) 20px 14px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:50; background:rgba(0,0,0,0.88); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border-bottom:1px solid var(--border); }
+.hdr-title { font-size:26px; font-weight:700; letter-spacing:-0.5px; }
+.hdr-sub { font-size:11px; font-weight:500; color:var(--text3); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:2px; }
+.hdr-pill { background:var(--bg3); border:1px solid var(--border2); border-radius:20px; padding:5px 12px; font-size:13px; font-weight:600; color:var(--text2); }
+.hdr-pill.g { color:var(--green); background:var(--green-dim); border-color:rgba(48,209,88,0.2); }
+.back-btn { font-size:16px; font-weight:500; color:var(--blue); background:none; border:none; cursor:pointer; padding:6px 0; }
+ 
+/* YEAR */
+.year-hero { padding:36px 20px 24px; }
+.year-n { font-size:76px; font-weight:700; letter-spacing:-4px; line-height:1; }
+.year-s { font-size:15px; color:var(--text2); margin-top:8px; }
+.mgrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 16px 24px; }
+.mc { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); padding:18px 16px; cursor:pointer; transition:all .15s; min-height:120px; display:flex; flex-direction:column; justify-content:space-between; }
+.mc:hover { background:var(--bg3); transform:scale(1.01); }
+.mc:active { transform:scale(0.97); }
+.mc.cur { border-color:rgba(10,132,255,0.35); background:rgba(10,132,255,0.05); }
+.mc-top { display:flex; justify-content:space-between; align-items:flex-start; }
+.mc-emoji { font-size:24px; }
+.mc-pct { font-size:22px; font-weight:700; color:var(--blue); letter-spacing:-0.5px; }
+.mc-pct.na { font-size:16px; color:var(--text3); }
+.mc-name { font-size:16px; font-weight:600; margin-top:10px; }
+.mc-info { font-size:11px; color:var(--text3); margin-top:2px; }
+.mc-sleep { font-size:11px; color:var(--purple); margin-top:2px; }
+.mc-bar { height:3px; background:var(--bg4); border-radius:2px; margin-top:10px; overflow:hidden; }
+.mc-fill { height:100%; background:var(--blue); border-radius:2px; }
+ 
+/* MONTH OVERVIEW */
+.mov { padding:16px; display:flex; flex-direction:column; gap:10px; }
+.mov-kpis { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.kpi { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r2); padding:16px; }
+.kpi-n { font-size:28px; font-weight:700; letter-spacing:-1px; }
+.kpi-n.blue { color:var(--blue); }
+.kpi-n.purple { color:var(--purple); }
+.kpi-l { font-size:11px; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; margin-top:3px; font-weight:500; }
+ 
+/* WEEK LIST in month overview */
+.wlist { display:flex; flex-direction:column; gap:8px; }
+.wcard { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r2); padding:14px 16px; cursor:pointer; transition:background .15s; }
+.wcard:hover { background:var(--bg3); }
+.wcard:active { background:var(--bg4); }
+.wcard-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.wcard-label { font-size:15px; font-weight:600; }
+.wcard-dates { font-size:12px; color:var(--text3); margin-top:1px; }
+.wcard-pct { font-size:20px; font-weight:700; color:var(--blue); }
+.wcard-pct.na { color:var(--text3); font-size:15px; }
+.wcard-bar { height:4px; background:var(--bg4); border-radius:2px; overflow:hidden; }
+.wcard-fill { height:100%; background:var(--blue); border-radius:2px; transition:width .5s; }
+.wcard-fill.g { background:var(--green); }
+ 
+/* WEEK DETAIL */
+.wdhdr { padding:12px 16px 8px; }
+.wtabs { display:flex; gap:6px; overflow-x:auto; padding:0 16px 10px; scrollbar-width:none; }
+.wtabs::-webkit-scrollbar { display:none; }
+.wtab { flex-shrink:0; font-size:13px; font-weight:600; color:var(--text3); background:var(--bg2); border:1px solid var(--border); padding:7px 14px; border-radius:20px; cursor:pointer; white-space:nowrap; transition:all .2s; }
+.wtab.active { color:var(--bg); background:var(--text); border-color:var(--text); }
+ 
+/* DAY STRIP */
+.dstrip { display:flex; gap:6px; overflow-x:auto; padding:8px 16px; scrollbar-width:none; }
+.dstrip::-webkit-scrollbar { display:none; }
+.dpill { flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; padding:10px 10px; border-radius:var(--r2); border:1px solid transparent; min-width:56px; transition:all .2s; }
+.dpill.active { background:var(--blue); }
+.dpill.inactive { opacity:.2; pointer-events:none; }
+.dpill .dn { font-size:11px; font-weight:600; color:var(--text3); text-transform:uppercase; letter-spacing:0.3px; }
+.dpill.active .dn { color:rgba(255,255,255,0.75); }
+.dpill .dd { font-size:17px; font-weight:700; color:var(--text); }
+.dpill.active .dd { color:#fff; }
+.dpill .dot { width:5px; height:5px; border-radius:50%; background:transparent; }
+.dpill.has-data .dot { background:var(--green); }
+.dpill.active .dot { background:rgba(255,255,255,0.5); }
+ 
+/* SCORE RING */
+.score-wrap { margin:0 16px 12px; background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); padding:18px; display:flex; align-items:center; gap:18px; }
+.ring-box { position:relative; width:72px; height:72px; flex-shrink:0; }
+.ring-box svg { transform:rotate(-90deg); }
+.ring-bg { fill:none; stroke:var(--bg4); stroke-width:5; }
+.ring-fg { fill:none; stroke-width:5; stroke-linecap:round; transition:stroke-dashoffset .5s cubic-bezier(.4,0,.2,1); }
+.ring-fg.blue { stroke:var(--blue); }
+.ring-fg.green { stroke:var(--green); }
+.ring-txt { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; }
+.sc-info { flex:1; }
+.sc-day { font-size:11px; font-weight:500; color:var(--text3); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
+.sc-count { font-size:30px; font-weight:700; letter-spacing:-1px; }
+.sc-count span { color:var(--blue); }
+.sc-sub { font-size:13px; color:var(--text2); margin-top:2px; }
+ 
+/* SLEEP INPUT */
+.sleep-card { margin:0 16px 12px; background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); padding:16px; }
+.sleep-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.sleep-title { font-size:14px; font-weight:600; color:var(--text); display:flex; align-items:center; gap:6px; }
+.sleep-avg { font-size:13px; font-weight:600; color:var(--purple); }
+.sleep-row { display:flex; align-items:center; gap:12px; }
+.sleep-label { font-size:13px; color:var(--text2); flex:1; }
+.sleep-btns { display:flex; align-items:center; gap:8px; }
+.sleep-btn { width:30px; height:30px; border-radius:50%; background:var(--bg4); border:1px solid var(--border2); color:var(--text); font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .15s; }
+.sleep-btn:hover { background:var(--bg5); }
+.sleep-val { font-size:18px; font-weight:700; color:var(--purple); min-width:36px; text-align:center; }
+ 
+/* HABITS */
+.sec-label { font-size:11px; font-weight:600; color:var(--text3); text-transform:uppercase; letter-spacing:0.8px; padding:0 16px; margin-bottom:8px; }
+.hlist { display:flex; flex-direction:column; padding:0 16px; border-radius:var(--r2); overflow:hidden; }
+.hrow { background:var(--bg2); padding:14px; display:flex; align-items:center; gap:12px; transition:background .15s; border-bottom:1px solid var(--border); }
+.hrow:last-child { border-bottom:none; }
+.hrow.done { background:var(--green-dim); }
+.hrow.nope { background:var(--red-dim); }
+.hem { font-size:20px; flex-shrink:0; width:28px; text-align:center; }
+.htxt { flex:1; font-size:15px; color:var(--text); line-height:1.3; }
+.hrow.done .htxt { color:var(--green); }
+.hrow.nope .htxt { color:var(--red); }
+.htog { display:flex; gap:7px; flex-shrink:0; }
+.tbtn { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; cursor:pointer; background:var(--bg4); border:1.5px solid var(--border2); transition:all .15s; color:var(--text3); }
+.tbtn.y.on { background:var(--green); border-color:var(--green); color:#fff; }
+.tbtn.n.on { background:var(--red); border-color:var(--red); color:#fff; }
+ 
+/* WEEK CHART */
+.wchart { margin:12px 16px 0; background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); padding:16px; }
+.wchart-t { font-size:13px; font-weight:600; color:var(--text2); margin-bottom:12px; }
+.wgrid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:12px; }
+.wcol { display:flex; flex-direction:column; align-items:center; gap:3px; }
+.wcdn { font-size:9px; font-weight:600; color:var(--text3); text-transform:uppercase; }
+.wcbw { width:100%; height:50px; background:var(--bg4); border-radius:5px; overflow:hidden; display:flex; align-items:flex-end; }
+.wcbar { width:100%; background:var(--blue); border-radius:5px; min-height:0; transition:height .4s ease; }
+.wcbar.g { background:var(--green); }
+.wcbar.e { background:transparent; }
+.wcpct { font-size:9px; font-weight:600; color:var(--text3); }
+.wctotal { background:var(--bg3); border-radius:var(--r3); padding:11px 13px; display:flex; justify-content:space-between; align-items:center; }
+.wct-l { font-size:13px; color:var(--text2); font-weight:500; }
+.wct-n { font-size:20px; font-weight:700; }
+ 
+/* EDIT */
+.edit-wrap { padding:16px; }
+.edit-info { font-size:13px; color:var(--text3); margin-bottom:14px; background:var(--bg2); border-radius:var(--r2); padding:12px; border:1px solid var(--border); line-height:1.5; }
+.elist { display:flex; flex-direction:column; }
+.erow { background:var(--bg2); display:flex; align-items:center; padding:12px 14px; gap:10px; border-bottom:1px solid var(--border); }
+.erow:first-child { border-radius:var(--r2) var(--r2) 0 0; }
+.erow:last-child { border-radius:0 0 var(--r2) var(--r2); border-bottom:none; }
+.eem { width:28px; background:transparent; border:none; color:var(--text); font-size:18px; outline:none; text-align:center; }
+.einp { flex:1; background:transparent; border:none; color:var(--text); font-family:var(--font); font-size:15px; outline:none; }
+.einp::placeholder { color:var(--text3); }
+.delbtn { width:22px; height:22px; border-radius:50%; background:var(--red); border:none; color:#fff; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.add-row { display:flex; align-items:center; gap:10px; background:var(--bg2); border:1px dashed var(--border2); border-radius:var(--r2); padding:13px; margin-top:8px; cursor:pointer; color:var(--blue); font-size:15px; font-weight:500; transition:background .15s; }
+.add-row:hover { background:var(--bg3); }
+.savebtn { width:100%; background:var(--blue); color:#fff; border:none; border-radius:var(--r2); padding:14px; font-family:var(--font); font-size:16px; font-weight:600; cursor:pointer; margin-top:14px; }
+ 
+/* NAV */
+.bnav { position:fixed; bottom:0; left:0; right:0; background:rgba(0,0,0,0.92); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:10px 0 calc(var(--sb)+10px); z-index:100; }
+.nbtn { display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; padding:4px 20px; border-radius:10px; border:none; background:none; color:var(--text3); transition:color .2s; }
+.nbtn.active { color:var(--blue); }
+.nbtn .ni { font-size:21px; }
+.nbtn .nl { font-size:10px; font-weight:600; letter-spacing:0.3px; }
+ 
+/* TOAST */
+.toast { position:fixed; bottom:calc(var(--sb)+90px); left:50%; transform:translateX(-50%) translateY(16px); background:var(--bg3); border:1px solid var(--border2); color:var(--text); padding:11px 20px; border-radius:30px; font-size:14px; font-weight:500; opacity:0; transition:all .3s cubic-bezier(.4,0,.2,1); pointer-events:none; white-space:nowrap; z-index:200; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+ 
+/* ANIM */
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.mc { animation:fadeUp .35s ease both; }
+@keyframes slideR { from{opacity:0;transform:translateX(36px)} to{opacity:1;transform:translateX(0)} }
+@keyframes slideL { from{opacity:0;transform:translateX(-36px)} to{opacity:1;transform:translateX(0)} }
+.day-anim.sr { animation:slideR .2s cubic-bezier(.25,.46,.45,.94) both; }
+.day-anim.sl { animation:slideL .2s cubic-bezier(.25,.46,.45,.94) both; }
+ 
+/* DAY LABEL */
+.day-label { padding:4px 16px 10px; font-size:17px; font-weight:600; color:var(--text); letter-spacing:-0.3px; }
+</style>
+</head>
+<body>
+ 
+<!-- ══ YEAR ══ -->
+<div class="screen active" id="scrYear">
+  <div class="hdr">
+    <div><div class="hdr-sub">Tableau de bord</div><div class="hdr-title">GRIND</div></div>
+    <div class="hdr-pill">2026</div>
+  </div>
+  <div class="year-hero">
+    <div class="year-n">2026</div>
+    <div class="year-s">Sélectionne un mois pour tracker tes habitudes</div>
+  </div>
+  <div class="mgrid" id="mgrid"></div>
+</div>
+ 
+<!-- ══ MONTH OVERVIEW ══ -->
+<div class="screen" id="scrMonthOv">
+  <div class="hdr">
+    <button class="back-btn" onclick="goYear()">‹ 2026</button>
+    <div style="text-align:center"><div class="hdr-sub" id="movSub"></div><div class="hdr-title" style="font-size:22px" id="movTitle"></div></div>
+    <div class="hdr-pill" id="movBadge">—</div>
+  </div>
+  <div class="mov" id="movContent"></div>
+</div>
+ 
+<!-- ══ WEEK DETAIL ══ -->
+<div class="screen" id="scrWeek">
+  <div class="hdr">
+    <button class="back-btn" id="wdBackBtn">‹ Retour</button>
+    <div style="text-align:center"><div class="hdr-sub" id="wdSub"></div><div class="hdr-title" style="font-size:18px" id="wdTitle"></div></div>
+    <div class="hdr-pill" id="wdBadge">—</div>
+  </div>
+  <div class="wtabs" id="wtabsEl"></div>
+  <div class="dstrip" id="dstripEl"></div>
+  <div class="day-label" id="dayLabel"></div>
+  <div class="day-anim" id="dayAnim">
+    <div class="score-wrap">
+      <div class="ring-box">
+        <svg width="72" height="72" viewBox="0 0 72 72">
+          <circle class="ring-bg" cx="36" cy="36" r="30"/>
+          <circle class="ring-fg blue" id="ringFg" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="188.5"/>
+        </svg>
+        <div class="ring-txt" id="ringTxt">0%</div>
+      </div>
+      <div class="sc-info">
+        <div class="sc-day">Aujourd'hui</div>
+        <div class="sc-count"><span id="scDone">0</span> / <span id="scTotal">0</span></div>
+        <div class="sc-sub">habitudes complétées</div>
+      </div>
+    </div>
+    <div class="sleep-card">
+      <div class="sleep-header">
+        <div class="sleep-title">😴 Score de sommeil</div>
+        <div class="sleep-avg" id="sleepAvg"></div>
+      </div>
+      <div class="sleep-row">
+        <div class="sleep-label">Note de 1 à 10</div>
+        <div class="sleep-btns">
+          <button class="sleep-btn" onclick="changeSleep(-1)">−</button>
+          <div class="sleep-val" id="sleepVal">—</div>
+          <button class="sleep-btn" onclick="changeSleep(1)">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="sec-label">Habitudes</div>
+    <div class="hlist" id="habitEl"></div>
+    <div class="wchart">
+      <div class="wchart-t">Cette semaine</div>
+      <div class="wgrid" id="wcGrid"></div>
+      <div class="wctotal">
+        <span class="wct-l">Score de la semaine</span>
+        <span class="wct-n" id="wcScore">—</span>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ══ EDIT ══ -->
+<div class="screen" id="scrEdit">
+  <div class="hdr">
+    <button class="back-btn" onclick="setTab('day')">‹ Retour</button>
+    <div style="text-align:center"><div class="hdr-sub">Configuration</div><div class="hdr-title" style="font-size:18px">Habitudes</div></div>
+    <div></div>
+  </div>
+  <div class="edit-wrap">
+    <div class="edit-info">Ces habitudes s'appliquent uniquement au mois sélectionné. La messe est automatiquement ajoutée le dimanche.</div>
+    <div class="elist" id="editList"></div>
+    <div class="add-row" onclick="addHabit()"><span style="font-size:18px">＋</span><span>Ajouter une habitude</span></div>
+    <button class="savebtn" onclick="saveHabits()">Enregistrer</button>
+  </div>
+</div>
+ 
+<div class="bnav" id="monthNav" style="display:none">
+  <button class="nbtn active" id="btnDay" onclick="setTab('day')"><span class="ni">⚡</span><span class="nl">Aujourd'hui</span></button>
+  <button class="nbtn" id="btnEdit" onclick="setTab('edit')"><span class="ni">⚙️</span><span class="nl">Habitudes</span></button>
+</div>
+ 
+<div class="toast" id="toast"></div>
+ 
+<script>
+// ── DATA ──
+const MONTHS = [
+  {idx:3,name:'Avril',days:30,emoji:'🌸'},
+  {idx:4,name:'Mai',days:31,emoji:'🌿'},
+  {idx:5,name:'Juin',days:30,emoji:'☀️'},
+  {idx:6,name:'Juillet',days:31,emoji:'🏖️'},
+  {idx:7,name:'Août',days:31,emoji:'🌊'},
+  {idx:8,name:'Septembre',days:30,emoji:'🍂'},
+  {idx:9,name:'Octobre',days:31,emoji:'🎃'},
+  {idx:10,name:'Novembre',days:30,emoji:'🍁'},
+  {idx:11,name:'Décembre',days:31,emoji:'❄️'},
+];
+const DEFAULT_HABITS = [
+  {id:'sport',emoji:'🏃',label:'Sport / Activité physique'},
+  {id:'cours',emoji:'📚',label:'Révisions / Cours'},
+  {id:'lecture',emoji:'📖',label:'Lecture'},
+  {id:'priere',emoji:'🙏',label:'Prière'},
+  {id:'sommeil',emoji:'😴',label:'Sommeil avant minuit'},
+  {id:'reseaux',emoji:'📵',label:'Réseaux sociaux limités'},
+  {id:'lit',emoji:'🛏️',label:'Faire mon lit / volets'},
+  {id:'eau',emoji:'💧',label:'Boire 2L d\'eau'},
+  {id:'ecran',emoji:'🚫',label:'Pas d\'écran 15min avant dodo'},
+  {id:'sac',emoji:'🎒',label:'Préparer sac pour demain'},
+  {id:'whey',emoji:'🥤',label:'Prendre ma whey'},
+  {id:'chambre',emoji:'🧹',label:'Ranger ma chambre'},
+];
+const MESSE = {id:'messe',emoji:'⛪',label:'Messe'};
+const DNAMES_SHORT = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+const DNAMES_LONG  = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const MNAMES = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+ 
+let data = JSON.parse(localStorage.getItem('grind2026_v3') || '{}');
+let curM = 3, curW = 0, curD = 1;
+ 
+function save() { localStorage.setItem('grind2026_v3', JSON.stringify(data)); }
+ 
+function md(mi) {
+  if (!data[mi]) data[mi] = { habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)), days: {} };
+  return data[mi];
+}
+ 
+function habitsFor(mi, d) {
+  const base = md(mi).habits;
+  return new Date(2026, mi, d).getDay() === 0 ? [...base, MESSE] : [...base];
+}
+ 
+// ── SCORE: only counts days where user has entered at least one value ──
+function getScore(mi, d) {
+  const h = habitsFor(mi, d);
+  const dayData = md(mi).days[d] || {};
+  // Count only oui answers out of all habits
+  const done = h.filter(x => dayData[x.id] === 'oui').length;
+  const answered = Object.keys(dayData).filter(k => k !== 'sleep' && (dayData[k] === 'oui' || dayData[k] === 'non')).length;
+  return { done, total: h.length, answered, pct: Math.round(done / h.length * 100) };
+}
+ 
+// ── Month stats: only count days the user has actually started ──
+function getMonthStats(mi) {
+  const m = MONTHS.find(x => x.idx === mi);
+  let totalDone = 0, totalPossible = 0, trackedDays = 0;
+  let sleepSum = 0, sleepCount = 0;
+  for (let d = 1; d <= m.days; d++) {
+    const dayData = md(mi).days[d] || {};
+    const hasAny = Object.keys(dayData).some(k => k !== 'sleep' && (dayData[k] === 'oui' || dayData[k] === 'non'));
+    if (hasAny) {
+      const s = getScore(mi, d);
+      totalDone += s.done;
+      totalPossible += s.total;
+      trackedDays++;
+    }
+    if (dayData.sleep != null) { sleepSum += dayData.sleep; sleepCount++; }
+  }
+  const pct = totalPossible > 0 ? Math.round(totalDone / totalPossible * 100) : null;
+  const sleepAvg = sleepCount > 0 ? (sleepSum / sleepCount).toFixed(1) : null;
+  return { pct, trackedDays, sleepAvg };
+}
+ 
+// ── Week stats: only count days user has started ──
+function getWeekStats(mi, week) {
+  let done = 0, possible = 0, tracked = 0;
+  week.forEach(d => {
+    if (!d) return;
+    const dayData = md(mi).days[d] || {};
+    const hasAny = Object.keys(dayData).some(k => k !== 'sleep' && (dayData[k] === 'oui' || dayData[k] === 'non'));
+    if (hasAny) {
+      const s = getScore(mi, d); done += s.done; possible += s.total; tracked++;
+    }
+  });
+  return { pct: possible > 0 ? Math.round(done / possible * 100) : null, tracked };
+}
+ 
+function getWeeks(mi) {
+  const m = MONTHS.find(x => x.idx === mi);
+  const dow = (new Date(2026, mi, 1).getDay() + 6) % 7;
+  const ws = []; let mon = 1 - dow;
+  while (mon <= m.days) {
+    ws.push(Array.from({length:7}, (_,i) => { const d=mon+i; return d>=1&&d<=m.days?d:null; }));
+    mon += 7;
+  }
+  return ws;
+}
+ 
+function dayLabel(mi, d) {
+  const dow = (new Date(2026, mi, d).getDay() + 6) % 7;
+  return `${DNAMES_LONG[dow]} ${d} ${MNAMES[mi]}`;
+}
+ 
+// ── YEAR ──
+function buildYear() {
+  const g = document.getElementById('mgrid'); g.innerHTML = '';
+  MONTHS.forEach((m, i) => {
+    const stats = getMonthStats(m.idx);
+    const isCur = new Date().getMonth() === m.idx && new Date().getFullYear() === 2026;
+    const card = document.createElement('div');
+    card.className = 'mc' + (isCur ? ' cur' : '');
+    card.style.animationDelay = (i * 0.04) + 's';
+    card.innerHTML = `
+      <div class="mc-top">
+        <span class="mc-emoji">${m.emoji}</span>
+        <span class="mc-pct ${stats.pct == null ? 'na' : ''}">${stats.pct != null ? stats.pct + '%' : '—'}</span>
+      </div>
+      <div>
+        <div class="mc-name">${m.name}</div>
+        <div class="mc-info">${stats.trackedDays} jour${stats.trackedDays !== 1 ? 's' : ''} tracké${stats.trackedDays !== 1 ? 's' : ''}</div>
+        ${stats.sleepAvg ? `<div class="mc-sleep">😴 Sommeil moy. ${stats.sleepAvg}/10</div>` : ''}
+        <div class="mc-bar"><div class="mc-fill" style="width:${stats.pct || 0}%"></div></div>
+      </div>`;
+    card.onclick = () => goMonthOv(m.idx);
+    g.appendChild(card);
+  });
+}
+ 
+function goYear() {
+  document.getElementById('monthNav').style.display = 'none';
+  show('scrYear'); buildYear();
+}
+ 
+// ── MONTH OVERVIEW ──
+function goMonthOv(mi) {
+  curM = mi;
+  const m = MONTHS.find(x => x.idx === mi);
+  document.getElementById('movSub').textContent = '2026';
+  document.getElementById('movTitle').textContent = m.emoji + ' ' + m.name;
+  document.getElementById('monthNav').style.display = 'none';
+  show('scrMonthOv');
+  renderMonthOv();
+}
+ 
+function renderMonthOv() {
+  const m = MONTHS.find(x => x.idx === curM);
+  const stats = getMonthStats(curM);
+  const weeks = getWeeks(curM);
+ 
+  const badge = document.getElementById('movBadge');
+  badge.textContent = stats.pct != null ? stats.pct + '%' : '—';
+  badge.className = 'hdr-pill' + (stats.pct >= 70 ? ' g' : '');
+ 
+  const cont = document.getElementById('movContent');
+  cont.innerHTML = '';
+ 
+  // KPIs
+  const kpis = document.createElement('div');
+  kpis.className = 'mov-kpis';
+  kpis.innerHTML = `
+    <div class="kpi">
+      <div class="kpi-n blue">${stats.pct != null ? stats.pct + '%' : '—'}</div>
+      <div class="kpi-l">Productivité du mois</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-n purple">${stats.sleepAvg != null ? stats.sleepAvg + '/10' : '—'}</div>
+      <div class="kpi-l">Score sommeil moy.</div>
+    </div>`;
+  cont.appendChild(kpis);
+ 
+  // Week list
+  const wl = document.createElement('div');
+  wl.className = 'wlist';
+  weeks.forEach((w, wi) => {
+    const ws = getWeekStats(curM, w);
+    const activeDays = w.filter(d => d);
+    const card = document.createElement('div');
+    card.className = 'wcard';
+    card.innerHTML = `
+      <div class="wcard-top">
+        <div>
+          <div class="wcard-label">Semaine ${wi + 1}</div>
+          <div class="wcard-dates">${DNAMES_LONG[(new Date(2026, curM, activeDays[0]).getDay()+6)%7]} ${activeDays[0]} — ${DNAMES_LONG[(new Date(2026, curM, activeDays[activeDays.length-1]).getDay()+6)%7]} ${activeDays[activeDays.length-1]} ${m.name}</div>
+        </div>
+        <div class="wcard-pct ${ws.pct == null ? 'na' : ''}">${ws.pct != null ? ws.pct + '%' : '—'}</div>
+      </div>
+      <div class="wcard-bar"><div class="wcard-fill ${ws.pct >= 80 ? 'g' : ''}" style="width:${ws.pct || 0}%"></div></div>`;
+    card.onclick = () => goWeek(wi);
+    wl.appendChild(card);
+  });
+  cont.appendChild(wl);
+}
+ 
+// ── WEEK DETAIL ──
+function goWeek(wi) {
+  curW = wi;
+  const now = new Date();
+  const weeks = getWeeks(curM);
+  const week = weeks[wi];
+ 
+  // Default to today if in this week, else first available day
+  const isNow = now.getMonth() === curM && now.getFullYear() === 2026;
+  if (isNow && week.includes(now.getDate())) {
+    curD = now.getDate();
+  } else {
+    curD = week.find(d => d !== null) || 1;
+  }
+ 
+  document.getElementById('wdBackBtn').onclick = () => goMonthOv(curM);
+  document.getElementById('monthNav').style.display = 'flex';
+  show('scrWeek');
+  setTab('day');
+}
+ 
+function renderWeek() {
+  const m = MONTHS.find(x => x.idx === curM);
+  const weeks = getWeeks(curM);
+  const week = weeks[curW];
+ 
+  document.getElementById('wdSub').textContent = m.emoji + ' ' + m.name;
+  document.getElementById('wdTitle').textContent = `Semaine ${curW + 1}`;
+ 
+  // Week tabs
+  const wt = document.getElementById('wtabsEl'); wt.innerHTML = '';
+  weeks.forEach((w, i) => {
+    const a = w.filter(d => d);
+    const btn = document.createElement('div');
+    btn.className = 'wtab' + (i === curW ? ' active' : '');
+    btn.textContent = `S${i+1}  ${a[0]}–${a[a.length-1]}`;
+    btn.onclick = () => { curW = i; curD = a[0]; renderWeek(); };
+    wt.appendChild(btn);
+  });
+ 
+  // Day strip
+  const ds = document.getElementById('dstripEl'); ds.innerHTML = '';
+  week.forEach((d, i) => {
+    const dayData = md(curM).days[d] || {};
+    const hasAny = d && Object.keys(dayData).some(k => k !== 'sleep' && (dayData[k] === 'oui' || dayData[k] === 'non'));
+    const p = document.createElement('div');
+    p.className = 'dpill' + (d === curD ? ' active' : '') + (!d ? ' inactive' : '') + (hasAny ? ' has-data' : '');
+    p.innerHTML = `<div class="dn">${DNAMES_SHORT[i]}</div><div class="dd">${d || '—'}</div><div class="dot"></div>`;
+    if (d) p.onclick = () => { const dir = d > curD ? 'sr' : 'sl'; curD = d; animDay(dir); renderDayContent(); };
+    ds.appendChild(p);
+  });
+ 
+  renderDayContent();
+}
+ 
+function renderDayContent() {
+  const m2 = md(curM);
+  const sc = getScore(curM, curD);
+  const weeks = getWeeks(curM);
+  const week = weeks[curW];
+ 
+  // Day label
+  document.getElementById('dayLabel').textContent = dayLabel(curM, curD);
+ 
+  // Badge = week score
+  const ws = getWeekStats(curM, week);
+  const badge = document.getElementById('wdBadge');
+  badge.textContent = ws.pct != null ? ws.pct + '%' : '—';
+  badge.className = 'hdr-pill' + (ws.pct >= 70 ? ' g' : '');
+ 
+  // Ring
+  const circ = 188.5, offset = circ - (circ * sc.pct / 100);
+  document.getElementById('ringFg').style.strokeDashoffset = offset;
+  document.getElementById('ringFg').className = 'ring-fg ' + (sc.pct === 100 ? 'green' : 'blue');
+  document.getElementById('ringTxt').textContent = sc.pct + '%';
+  document.getElementById('scDone').textContent = sc.done;
+  document.getElementById('scTotal').textContent = sc.total;
+ 
+  // Sleep
+  const sleepVal = m2.days[curD]?.sleep ?? null;
+  document.getElementById('sleepVal').textContent = sleepVal != null ? sleepVal + '/10' : '—';
+  // Sleep avg for month
+  let ss = 0, sc2 = 0;
+  for (let d = 1; d <= MONTHS.find(x=>x.idx===curM).days; d++) {
+    if (m2.days[d]?.sleep != null) { ss += m2.days[d].sleep; sc2++; }
+  }
+  document.getElementById('sleepAvg').textContent = sc2 > 0 ? `Moy. ${(ss/sc2).toFixed(1)}/10` : '';
+ 
+  // Habits
+  const habits = habitsFor(curM, curD);
+  const hl = document.getElementById('habitEl'); hl.innerHTML = '';
+  habits.forEach(h => {
+    const v = m2.days[curD]?.[h.id] || null;
+    const r = document.createElement('div');
+    r.className = 'hrow' + (v === 'oui' ? ' done' : v === 'non' ? ' nope' : '');
+    r.innerHTML = `<span class="hem">${h.emoji}</span><span class="htxt">${h.label}</span>
+      <div class="htog">
+        <button class="tbtn y ${v==='oui'?'on':''}" onclick="tap(${curD},'${h.id}','oui')">✓</button>
+        <button class="tbtn n ${v==='non'?'on':''}" onclick="tap(${curD},'${h.id}','non')">✗</button>
+      </div>`;
+    hl.appendChild(r);
+  });
+ 
+  // Week chart
+  const wg = document.getElementById('wcGrid'); wg.innerHTML = '';
+  let wD = 0, wT = 0;
+  week.forEach((d, i) => {
+    const s = d ? getScore(curM, d) : {pct:0};
+    const dayData2 = d ? (md(curM).days[d] || {}) : {};
+    const hasAny2 = d && Object.keys(dayData2).some(k => k !== 'sleep' && (dayData2[k] === 'oui' || dayData2[k] === 'non'));
+    if (d && hasAny2) { const s2 = getScore(curM, d); wD += s2.done; wT += s2.total; }
+    const bh = (d && hasAny2) ? Math.max(3, s.pct * 0.5) : 0;
+    const col = document.createElement('div'); col.className = 'wcol';
+    col.innerHTML = `<div class="wcdn">${DNAMES_SHORT[i]}</div>
+      <div class="wcbw"><div class="wcbar ${s.pct===100&&hasAny2?'g':''} ${!d||!hasAny2?'e':''}" style="height:${bh}px"></div></div>
+      <div class="wcpct">${d && hasAny2 ? s.pct + '%' : ''}</div>`;
+    wg.appendChild(col);
+  });
+  const weekPct = wT > 0 ? Math.round(wD / wT * 100) : null;
+  document.getElementById('wcScore').textContent = weekPct != null ? weekPct + '%' : '—';
+}
+ 
+function animDay(dir) {
+  const el = document.getElementById('dayAnim');
+  el.classList.remove('sr', 'sl');
+  void el.offsetWidth;
+  el.classList.add(dir);
+}
+ 
+// ── TAP ──
+function tap(d, hid, val) {
+  const m2 = md(curM);
+  if (!m2.days[d]) m2.days[d] = {};
+  if (m2.days[d][hid] === val) delete m2.days[d][hid]; else m2.days[d][hid] = val;
+  save();
+  const s = getScore(curM, d);
+  if (val === 'oui' && s.done === s.total) showToast('🎯 Journée parfaite !');
+  renderDayContent();
+}
+ 
+// ── SLEEP ──
+function changeSleep(delta) {
+  const m2 = md(curM);
+  if (!m2.days[curD]) m2.days[curD] = {};
+  const cur = m2.days[curD].sleep ?? 5;
+  const next = Math.min(10, Math.max(1, cur + delta));
+  m2.days[curD].sleep = next;
+  save();
+  renderDayContent();
+}
+ 
+// ── EDIT ──
+function renderEdit() {
+  const habits = md(curM).habits, el = document.getElementById('editList'); el.innerHTML = '';
+  habits.forEach((h, i) => {
+    const r = document.createElement('div'); r.className = 'erow';
+    r.innerHTML = `<input class="eem" value="${h.emoji}" id="em${i}" maxlength="2">
+      <input class="einp" value="${h.label}" id="lb${i}" placeholder="Habitude...">
+      <button class="delbtn" onclick="delH(${i})">×</button>`;
+    el.appendChild(r);
+  });
+}
+function addHabit() { md(curM).habits.push({id:'h'+Date.now(),emoji:'⭐',label:'Nouvelle habitude'}); renderEdit(); }
+function delH(i) { md(curM).habits.splice(i,1); renderEdit(); }
+function saveHabits() {
+  md(curM).habits.forEach((_,i) => {
+    const e = document.getElementById('em'+i), l = document.getElementById('lb'+i);
+    if (e && l) { md(curM).habits[i].emoji = e.value; md(curM).habits[i].label = l.value; }
+  });
+  save(); showToast('✅ Habitudes enregistrées'); setTab('day');
+}
+ 
+// ── NAV ──
+function setTab(t) {
+  ['scrWeek','scrEdit'].forEach(id => document.getElementById(id).classList.remove('active'));
+  ['btnDay','btnEdit'].forEach(id => { const el = document.getElementById(id); if(el) el.classList.remove('active'); });
+  if (t === 'day') { show('scrWeek'); document.getElementById('btnDay').classList.add('active'); renderWeek(); }
+  else if (t === 'edit') { show('scrEdit'); document.getElementById('btnEdit').classList.add('active'); renderEdit(); }
+}
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+ 
+buildYear();
+</script>
+</body>
+</html>
